@@ -5,6 +5,7 @@ public class PlayerInteractor : MonoBehaviour
 {
     [SerializeField] private float interactRadius = 1.5f;
     [SerializeField] private LayerMask interactableLayer;
+    [SerializeField] private InteractionPromptUI promptUI;
 
     private PlayerControls controls;
     private IInteractable currentTarget;
@@ -28,12 +29,17 @@ public class PlayerInteractor : MonoBehaviour
 
     private void Update()
     {
-        currentTarget = FindNearestInteractable();
+        IInteractable newTarget = FindNearestInteractable();
+        if (newTarget == currentTarget) return;
 
-        // For now, just log the prompt. We'll wire this to on-screen UI next.
+        currentTarget = newTarget;
         if (currentTarget != null)
         {
-            Debug.Log($"Nearby: {currentTarget.GetPrompt()}");
+            promptUI?.Show(currentTarget.GetPrompt());
+        }
+        else
+        {
+            promptUI?.Hide();
         }
     }
 
